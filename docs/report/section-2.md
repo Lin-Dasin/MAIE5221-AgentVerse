@@ -1,14 +1,14 @@
 # Section 2 — Routing and Collaboration Logic
 
-Owner: Role A (Wang / Luhkel-04). Implementation draft, updated 2026-11-21; team review pending.
+Owner: Role A (Wang / Luhkel-04). Updated 2026-11-21; included in the merged final snapshot (code c9706e4, documentation 8cc089d).
 
 ## Status and scope
 
-The Role A core is implemented locally in `protocol/`, `orchestrator/` and
-`runtime/`. Its tests use isolated, explicitly synthetic fixtures and scripted
-adapters. This is not a claim that the whole platform has been integrated or that
-the dev/mid/final datasets have been evaluated. Code changes still require normal
-team review and PR integration.
+The Role A core is implemented in `protocol/`, `orchestrator/` and `runtime/`
+and integrated with B's tools and sandbox, C's profiles and memory and D's
+CLI/harness. Its tests use isolated, explicitly synthetic fixtures and scripted
+adapters; live evaluation results are reported separately in the final report.
+Code changes still require normal team review and PR integration.
 
 Implemented:
 

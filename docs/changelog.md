@@ -2,6 +2,18 @@
 
 This file records actual changes to documentation, contracts and the integration entry point. Day-to-day progress and code contributions are evidenced by genuine Git commits, PRs and tracking issues. This log does not imply that changes have already been committed, merged or approved by the team.
 
+## 2026-12-18 — Final architecture document and merged main
+
+- Added `docs/architecture.md` as the consolidated system architecture document
+  covering routing and collaboration, memory and evolution, sandbox isolation,
+  tools and evaluation.
+- Updated `README.md` and `docs/README.md` with the architecture document, English
+  link labels and current implementation status; corrected stale tool/limit
+  details in `docs/report/section-3.md`.
+- Merged the final implementation into `develop` and `main`; documentation-only
+  commits after the measured code snapshot `c9706e4` align the architecture
+  document and the status notes in README, overview, usage guide and section 2.
+
 ## 2026-11-24 — PR #40 Integration with Current Develop
 
 - Rebased managed discussion/delivery on `develop` at `bd50639`, including

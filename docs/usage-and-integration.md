@@ -1,12 +1,12 @@
 # Usage and B/C/D Integration Guide
 
-Updated: 2026-11-21. Scope: the current Role A implementation and integration contracts.
+Updated: 2026-12-18. Scope: implementation and integration reference for the merged repository.
 
-This guide distinguishes existing code, implementations required from teammates, and follow-up development involving multiple roles. Passing local tests does not establish that real APIs, containers, tools or official evaluation are complete. The current alignment still requires normal PR review.
+This guide describes the existing implementations, their integration contracts, and the module boundaries and limits recorded for follow-up work. Passing local tests does not establish that real APIs, hosted Git or official evaluation are complete. Contract changes still require normal PR review.
 
 ## 1. What Is Available Now
 
-The implementation provides planning, dependency execution, approval pauses, sub-delegation and accepted artifact handoffs. The repository also contains B's file/search/host Python/Git tools, C's JSONL memory and profiles, and D's verifier, JSONL traces, CLI and offline harness. Local Git and trusted host pytest have acceptance controls; container isolation, hosted Git evaluation, full multi-agent chat routing and complete live evaluation remain integration work. The smoke script assembles real file/search/verifier/trace adapters with memory disabled.
+The implementation provides planning, dependency execution, approval pauses, sub-delegation, accepted artifact handoffs, the Docker code sandbox, B's file/search/code/Git tools, C's JSONL memory and profiles, and D's message bus, CLI, scenario runner, verifier, JSONL traces and evaluation harness. Local Git and trusted host pytest have acceptance controls; hosted Git evaluation is separate from automated runs. The smoke script assembles real file/search/verifier/trace adapters with memory disabled.
 
 | Module | Existing functionality | Boundaries and follow-up work |
 | --- | --- | --- |
@@ -230,7 +230,7 @@ Preserve memory during ordinary batch runs. When resetting it for A/B experiment
 For acceptance and targeted bounded rework, use the opt-in
 [`DeliveryDiscussionRunner`](discussion-acceptance-loop.md) around this engine.
 It has separate plan/result contracts and does not change the plain discussion
-API below. The production CLI has not yet been switched to this entry point.
+API below. The Mid Test CLI uses this runner in managed mode.
 
 Import `DiscussionConfig`, `DiscussionTurn`, and `DiscussionResult` from
 `protocol.models`; import the `HumanInput` and `DiscussionEngine` protocols

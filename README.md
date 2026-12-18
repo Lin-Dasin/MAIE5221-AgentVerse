@@ -36,6 +36,7 @@ configuration and machine-readable evaluation data keep their normal formats.
 
 Project structure and cross-module contracts: [docs/overview.md](docs/overview.md).
 System architecture document: [docs/architecture.md](docs/architecture.md).
+Mid/Final scenario runner: [docs/mid-test.md](docs/mid-test.md).
 
 - [Usage and B/C/D Integration Guide](docs/usage-and-integration.md)
 - [Project Plan (revised)](docs/project-plan.md)
@@ -67,7 +68,7 @@ for a file-only command and the supported plan/acceptance contracts.
 The entry point for D's CLI/harness is
 `orchestrator.service.CollaborationService.run_goal(goal, config)`.
 Use `orchestrator.bootstrap.build_service()` to assemble it with explicit adapters.
-See [Section 2: implementation and adapter guide](docs/report/section-2.md) for
-composition, contract changes and remaining integration work. The current real
-provider adapter targets DeepSeek only; HKGAI integration requires its confirmed
-API specification and a separate adapter.
+See [Section 2: routing and adapter design](docs/report/section-2.md) and the
+system architecture document for composition, contract details and known limits.
+The provider adapter targets DeepSeek only; HKGAI integration requires a separate
+adapter.

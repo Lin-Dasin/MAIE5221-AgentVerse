@@ -1,7 +1,9 @@
 # AgentVerse System Architecture
 
 This document is the consolidated system architecture description for the
-AgentVerse multi-agent collaboration platform at commit `c9706e4`. It covers the
+AgentVerse multi-agent collaboration platform at the final submission state:
+code committed at `c9706e4` and merged into `main` and `develop` with
+documentation-only commits on top of it. It covers the
 areas singled out by the course specification: multi-agent routing and
 collaboration, memory and evolution, and sandboxed execution. It also records
 the tools, interfaces, evaluation harness and known limits needed to read the

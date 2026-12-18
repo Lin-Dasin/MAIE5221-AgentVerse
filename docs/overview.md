@@ -19,7 +19,7 @@ that persists across tasks.
 Models are served through the DeepSeek or HKGAI API only. OpenAI and Anthropic
 APIs are prohibited by the course specification.
 
-## 2. Required capabilities (target design, not a completion claim)
+## 2. Required capabilities
 
 | # | Capability | How we satisfy it |
 |---|---|---|
@@ -28,15 +28,17 @@ APIs are prohibited by the course specification.
 | 3 | Human-in-the-loop: pause for clarification or approval before risky actions | Approver interface with two modes: interactive and policy-driven |
 | 4 | Per-agent memory and evolution across tasks | Private memory file per agent; reflections written after a task and retrieved before similar tasks |
 | 5 | Sandbox isolation: separate working directory and execution environment per agent | One short-lived container per Docker code execution call, mounting only the assigned workspace; file tools enforce workspace path checks |
-| 6 | Tools: web search, file CRUD, code execution, git commit and push | Four tool families in `tools/`, executed either in the container or on the host |
+| 6 | Tools: web search, file CRUD, code execution, git commit and push | Four tool families in `tools/`, executed in the Docker sandbox or on the host as configured |
 
-Currently A implements planning and Worker execution. The deterministic
-`Verifier.check()` checks declared rules and returns defects to the scheduler
-for bounded retries. The `critic` profile role is reserved; there is no separate
-conversational Critic. Worker memory hooks exist; automatic Planner memory
-remains integration work. D provides directed Worker chat and group goal runs.
-Git tools are tested against a local bare repository; hosted Git acceptance is
-separate. B provides a Docker backend for code execution.
+The platform is implemented across the modules listed in section 6: planning and
+Worker execution in `protocol/`, `orchestrator/` and `runtime/`; B's tools and
+Docker sandbox; C's profiles and private memory; and D's message bus, CLI,
+scenario runner and evaluation harness. The deterministic `Verifier.check()`
+checks declared rules and returns defects to the scheduler for bounded retries;
+the `critic` profile role is reserved and there is no separate conversational
+Critic. Worker memory and managed-scenario memory are implemented; automatic
+Planner memory remains out of scope. Git tools are verified against a local bare
+repository; hosted Git acceptance is separate from automated evaluation.
 
 ## 3. Execution pipeline
 
@@ -210,10 +212,10 @@ three aggregates belong to `harness/` (contract 2); its current CLI runs the fix
 
 ## 10. Cross-module contracts
 
-These are the current integration baseline for team review. The listed owner or
+These are the integration baseline used across the repository. The listed owner or
 owners maintain each contract; callers reuse it rather than reimplement it.
 Contract changes require a reviewed PR, synchronized documentation and a changelog
-entry. This local alignment does not claim that review has already happened.
+entry.
 
 | # | Contract | Owner | Rule |
 |---|---|---|---|
@@ -237,22 +239,22 @@ Contract 10 is why two completion figures are reported: a goal can be delivered
 while a non-critical node failed, and the subtask figure keeps that visible instead
 of hiding it.
 
-## 11. Role A implementation and integration status
+## 11. Implementation and integration status
 
-The current Role A implementation draft defines its shared models in
-`protocol/models.py`, adapters in `protocol/ports.py`, and a validated example in
-`protocol/example_graph.json`. Full implementation and integration notes are in
-`docs/report/section-2.md`.
+The shared models are defined in `protocol/models.py`, adapter interfaces in
+`protocol/ports.py`, and a validated example in `protocol/example_graph.json`.
+Full implementation and integration notes are in
+[docs/report/section-2.md](report/section-2.md),
+[section-3.md](report/section-3.md),
+[section-4.md](report/section-4.md) and
+[section-5.md](report/section-5.md); the consolidated system description is
+[docs/architecture.md](architecture.md).
 
-The structured acceptance representation, additional model fields and adapter
-signatures are ready for B/C/D review; this document does not claim that the team
-has already approved them. `harness/verdict.py` and `bus/events.py` remain D's
-responsibility. `Observer` contains typed callbacks which D maps to its event
-schema; it does not introduce a competing event format.
-
-Offline tests exercise A against explicitly scripted B/C/D test doubles. They
-do not constitute dev/mid/final evaluation results, container-isolation proof, or
-verification of live provider/tool integration.
+The CLI, scenario runner and evaluation harness use these contracts. `Observer`
+contains typed callbacks which D maps to its event schema; D owns the verifier,
+trace store and harness. Offline tests exercise the implementation with
+explicitly scripted models and test doubles; they do not constitute dev, mid or
+final evaluation results or container-isolation proof.
 
 For formal evaluation, D supplies the dataset's fixed goal acceptance rules via
 `CollaborationService.run_goal(..., goal_acceptance=rules)`. The Planner preserves
