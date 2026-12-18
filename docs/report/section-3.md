@@ -32,7 +32,7 @@ described here is covered by tests, including the container controls.
 |---|---|---|
 | `sandbox/paths.py` | 35 | `resolve_within()`, the single containment check |
 | `sandbox/executor.py` | 110 | `SandboxToolExecutor`: dispatch, error mapping, never raises |
-| `tools/fs.py` | ~145 | `file_read`, `file_write`, `file_list`, `file_delete` |
+| `tools/fs.py` | ~310 | `file_read`, `file_write`, `file_patch`, `file_list`, `file_delete` |
 | `tools/code_exec.py` | 203 | Python execution, `subprocess` or container backend |
 | `tools/web_search.py` | 154 | Tavily search, provider isolated in one function |
 | `tools/git.py` | 214 | `git_commit`, `git_push`, nested-repository guard |
@@ -41,8 +41,8 @@ described here is covered by tests, including the container controls.
 | `sandbox/health.py` | 146 | Container probe and leftover cleanup at start-up |
 | `docker/Dockerfile` | 20 | Execution image for the container backend |
 
-Eight tools are registered in total: four file tools, one execution tool, one search
-tool and two git tools.
+Nine tools are registered in total: five file tools (read, write, patch, list, delete),
+one execution tool, one search tool and two git tools.
 
 ## Isolation model
 
@@ -171,12 +171,13 @@ argument and a provider outage are different problems, and the agent should reac
 differently: fix the call, or report a blocker. The `invalid argument:` prefix exists so
 the trace classifier can tell them apart.
 
-### The eight tools
+### The nine tools
 
 | Tool | Purpose | Arguments | Returns | Approval |
 |---|---|---|---|---|
-| `file_read` | Read a UTF-8 file | `path` | `path`, `text`, `truncated` | — |
-| `file_write` | Create or overwrite a file | `path`, `text` | `path`, `bytes` | — |
+| `file_read` | Read a UTF-8 file | `path`, `start_line`, `end_line` | `path`, `text`, `truncated` | — |
+| `file_write` | Create or overwrite a file | `path`, `text` | `path`, `bytes`, syntax check fields | — |
+| `file_patch` | Replace one exact, uniquely occurring text block | `path`, `old_text`, `new_text` | `path`, `bytes`, `replacements`, syntax check fields | — |
 | `file_list` | List a directory | `path` (default `.`) | `path`, `entries` | — |
 | `file_delete` | Delete a file | `path` | `path`, `deleted` | **required** |
 | `code_exec` | Run Python in the workspace | `code`, `timeout_sec` | `exit_code`, `stdout`, `stderr`, `duration_sec` | — |
@@ -318,16 +319,16 @@ on the container backend, because neither exists yet.
 
 | Limit | Impact | Planned |
 |---|---|---|
-| `subprocess` is still the default backend | A machine without Docker runs generated code on the host, with no isolation | keep the default for CI; select `docker` for evaluation and the demonstration |
-| No read-only rootfs or seccomp profile | Generated code can still write outside `/workspace` inside the container | hardening after W13 |
+| `subprocess` is an explicit fallback, not the default | If selected on a machine without Docker, generated code runs on the host with no isolation | keep `docker` for evaluation; use `subprocess` only in CI without a daemon |
+| No seccomp profile | Generated code can call any permitted system call inside the container; the root filesystem is read-only with a 64 MB `/tmp` tmpfs | hardening after W13 |
 | OOM kill surfaces as exit code 137 | The agent sees a process failure, not a resource message | translate 137 in a later iteration |
 | Image not referenced by registry digest | A locally built `:latest` cannot be pinned the way a pulled image can | tag by image id before the final report |
-| `web_search` fails without a key | `overview.md` describes a keyless degraded fetch that this tool does not implement | either align the two documents or implement the fallback |
+| `web_search` requires a key | Without `SEARCH_API_KEY` the tool fails explicitly; no keyless fallback is implemented | configure a key for live scenario runs |
 | No crash recovery | A killed run is not resumed; only its leftovers are cleaned | out of scope for this milestone |
 | No concurrency | Runs are serial; two runs against one root would collide | separate roots until workspace leasing exists |
 | `trace.jsonl` appends across runs | Counts must be filtered by `run_id` | one file per run |
 
 The first four rows are properties of the chosen backend rather than defects in the tool
 code, which is why the tool contracts were written to be backend-agnostic. That
-prediction held: adding the container changed `tools/code_exec.py` only — the eight tool
+prediction held: adding the container changed `tools/code_exec.py` only — the nine tool
 definitions, the error semantics and the other tests were untouched.

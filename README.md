@@ -2,19 +2,16 @@
 
 A multi-agent collaboration platform. A user states a goal in natural language; the system decomposes it into tasks, dispatches them to agents with different roles, executes and verifies the work, and produces deliverables. All models are served through the DeepSeek API.
 
-## Target capabilities
+## Capabilities
 
-These describe the intended platform. The repository includes A's orchestration
-core and B/C/D tools, memory, file verification, tracing and offline evaluation
-adapters. Containers, Git tools, chat routing/UI and full live evaluation remain
-integration work.
+The repository implements the platform end to end: A's orchestration core, B's tools and Docker sandbox, C's profiles and private memory, and D's message bus, CLI, scenario runner and evaluation harness. See [docs/architecture.md](docs/architecture.md) for the consolidated system architecture document (routing and collaboration, memory and evolution, sandbox isolation, tools and evaluation).
 
 - Decomposes a single high-level goal into a task graph with explicit dependencies, where every subtask carries machine-checkable acceptance criteria
-- Distributes work across heterogeneous agents: a Planner plans and delegates, Workers execute with tools inside their own sandboxes, and a Critic verifies results against the criteria, sending failing work back with a defect list
-- Lets a Worker request a subtask when it lacks a needed capability; the scheduler reassigns that subtask to another agent
-- Pauses to ask the human when it hits ambiguity or a risky operation; when no human is available, a predefined policy decides instead and every decision is logged
-- Gives each agent its own working directory and private memory. Reflections are reused on similar tasks; their effect is measured in controlled experiments
-- Records both goal-level and subtask-level completion rate plus execution time automatically, and supports batch runs over a test set
+- Distributes work across heterogeneous agents: a Planner plans and delegates, Workers execute with tools inside their own sandboxes, and a deterministic verifier checks results against the criteria, sending failing work back with a defect list up to a retry limit
+- Lets a Worker request a subtask when it lacks a needed capability; the scheduler inserts and verifies that subtask before the parent resumes
+- Pauses to ask the human when it hits ambiguity or a risky operation; when no human is available, a configured policy decides instead and every decision is logged
+- Gives each agent its own working directory and private memory. Reflections written after a task are retrieved on later tasks
+- Records goal-level and subtask-level completion rates plus execution time automatically, and supports the Mid/Final scenario runner and batch runs over a test set
 
 ## Pipeline
 
@@ -27,7 +24,7 @@ User goal
                  ├ Missing capability → request a subtask → scheduler inserts a child node
                  │                    → verified as usual → result returned to requester
                  └→ Structured report (artifact paths · changes · self-assessment · blockers)
-                      └→ Verify: Critic checks against the acceptance criteria
+                      └→ Verify: deterministic verifier checks the acceptance criteria
                            ├ Fail → returned with a defect list, up to a retry limit
                            └ Pass → artifacts collected
                                 └→ Reflect: each agent writes a reflection to its private memory
@@ -38,10 +35,11 @@ Human-readable document deliverables use Markdown and plain text. Code,
 configuration and machine-readable evaluation data keep their normal formats.
 
 Project structure and cross-module contracts: [docs/overview.md](docs/overview.md).
+System architecture document: [docs/architecture.md](docs/architecture.md).
 
-- [使用说明与 B/C/D 接入指南](docs/usage-and-integration.md)
-- [项目规划修订版](docs/project-plan.md)
-- [修改日志](docs/changelog.md)
+- [Usage and B/C/D Integration Guide](docs/usage-and-integration.md)
+- [Project Plan (revised)](docs/project-plan.md)
+- [Changelog](docs/changelog.md)
 
 ## Role A core: local development
 
